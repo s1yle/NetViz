@@ -1,0 +1,222 @@
+{
+  "meta": {
+    "id": "tcp-mini",
+    "chapter": "补充实验",
+    "title": "握手序号练习",
+    "reference": "RFC 9293",
+    "goals": [
+      "根据起始序号推算确认号"
+    ],
+    "icon": "swap"
+  },
+  "mode": "sequence",
+  "proto": "tcp",
+  "lifelines": [
+    "客户端",
+    "服务器"
+  ],
+  "steps": [
+    {
+      "short": "SYN",
+      "title": "客户端发起连接",
+      "explain": "服务器处于 LISTEN。客户端发出 SYN，初始序号是 300，等待服务器确认。",
+      "state": {
+        "连接状态": {
+          "客户端": "SYN-SENT",
+          "服务器": "SYN-RECEIVED"
+        }
+      },
+      "inspector": {
+        "layer": "TCP 首部",
+        "fields": [
+          {
+            "name": "源端口",
+            "value": "50231",
+            "note": "发送进程"
+          },
+          {
+            "name": "目的端口",
+            "value": "80",
+            "note": "接收进程"
+          },
+          {
+            "name": "Flags",
+            "value": "SYN",
+            "note": "控制位"
+          },
+          {
+            "name": "Seq",
+            "value": "300",
+            "note": "报文段序号"
+          },
+          {
+            "name": "Ack",
+            "value": "—",
+            "note": "下一期望字节"
+          },
+          {
+            "name": "数据长度",
+            "value": "0",
+            "note": "字节"
+          }
+        ]
+      },
+      "message": {
+        "back": 0,
+        "label": "SYN   seq=300"
+      },
+      "predict": null,
+      "note": "序号为示意值。状态按发送和接收事件展示，相邻响应拆开播放。"
+    },
+    {
+      "short": "SYN + ACK",
+      "title": "服务器确认并同步",
+      "explain": "服务器确认客户端的 SYN，确认号为 301。它也要同步自己的序号，所以同时设置 SYN。",
+      "state": {
+        "连接状态": {
+          "客户端": "ESTABLISHED",
+          "服务器": "SYN-RECEIVED"
+        }
+      },
+      "inspector": {
+        "layer": "TCP 首部",
+        "fields": [
+          {
+            "name": "源端口",
+            "value": "80",
+            "note": "发送进程"
+          },
+          {
+            "name": "目的端口",
+            "value": "50231",
+            "note": "接收进程"
+          },
+          {
+            "name": "Flags",
+            "value": "SYN + ACK",
+            "note": "控制位"
+          },
+          {
+            "name": "Seq",
+            "value": "500",
+            "note": "报文段序号"
+          },
+          {
+            "name": "Ack",
+            "value": "301",
+            "note": "下一期望字节"
+          },
+          {
+            "name": "数据长度",
+            "value": "0",
+            "note": "字节"
+          }
+        ]
+      },
+      "message": {
+        "back": 1,
+        "label": "SYN + ACK   seq=500   ack=301"
+      },
+      "predict": {
+        "type": "single",
+        "stem": "服务器如何确认第一个 SYN？",
+        "options": [
+          "300",
+          "301",
+          "501"
+        ],
+        "answer": 1,
+        "explain": "客户端 SYN 占一个序号，确认号是 301。"
+      },
+      "note": "序号为示意值。状态按发送和接收事件展示，相邻响应拆开播放。"
+    },
+    {
+      "short": "ACK",
+      "title": "三次握手完成",
+      "explain": "客户端确认服务器的 SYN。服务器收到后也进入 ESTABLISHED。此处的纯 ACK 不消耗序号。",
+      "state": {
+        "连接状态": {
+          "客户端": "ESTABLISHED",
+          "服务器": "ESTABLISHED"
+        }
+      },
+      "inspector": {
+        "layer": "TCP 首部",
+        "fields": [
+          {
+            "name": "源端口",
+            "value": "50231",
+            "note": "发送进程"
+          },
+          {
+            "name": "目的端口",
+            "value": "80",
+            "note": "接收进程"
+          },
+          {
+            "name": "Flags",
+            "value": "ACK",
+            "note": "控制位"
+          },
+          {
+            "name": "Seq",
+            "value": "301",
+            "note": "报文段序号"
+          },
+          {
+            "name": "Ack",
+            "value": "501",
+            "note": "下一期望字节"
+          },
+          {
+            "name": "数据长度",
+            "value": "0",
+            "note": "字节"
+          }
+        ]
+      },
+      "message": {
+        "back": 0,
+        "label": "ACK   seq=301   ack=501"
+      },
+      "predict": null,
+      "note": "序号为示意值。状态按发送和接收事件展示，相邻响应拆开播放。"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "tcp-1",
+      "title": "同步序号",
+      "explain": "[[三次握手]]让双方分别告知自己的起始序号，再确认对方的序号。SYN 和 FIN 各占一个序号，纯 ACK 不占序号。",
+      "check": {
+        "id": "tcp-1",
+        "group": "TCP 握手与挥手",
+        "type": "order",
+        "stem": "排列三次握手的标志位。",
+        "options": [
+          "ACK",
+          "SYN + ACK",
+          "SYN"
+        ],
+        "answer": [
+          2,
+          1,
+          0
+        ],
+        "explain": "先同步，再同步并确认，最后确认。"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "id": "tcp-3",
+      "group": "TCP 握手与挥手",
+      "type": "blank",
+      "stem": "客户端 ISN 为 300，服务器首个 ACK 的确认号是多少？",
+      "answer": [
+        "301"
+      ],
+      "explain": "SYN 占一个序号。"
+    }
+  ]
+}

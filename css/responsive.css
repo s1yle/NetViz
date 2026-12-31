@@ -1,0 +1,540 @@
+@media (max-height: 860px) {
+  .navtop {
+    height: 53px;
+  }
+  .lesson,
+  .navfoot button {
+    height: 38px;
+    margin: 0;
+  }
+  #chapters section + section {
+    margin-top: 8px;
+  }
+  .chapter {
+    height: 29px;
+  }
+  .navfoot {
+    padding: 8px 0;
+  }
+  .transport {
+    padding: 17px 24px 16px;
+  }
+  .controls {
+    margin-top: 15px;
+  }
+  .boardtop {
+    padding: 18px 22px 11px;
+  }
+  .boardfoot {
+    padding: 10px 22px 16px;
+  }
+  body {
+    --header: 58px;
+    --footer: 32px;
+  }
+}
+@media (max-height: 780px) {
+  .lesson,
+  .navfoot button {
+    height: 35px;
+    font-size: 0.88em;
+  }
+  .navtop {
+    height: 48px;
+  }
+  .navfoot {
+    padding: 6px 0;
+  }
+  .chapter {
+    height: 27px;
+  }
+  #chapters section + section {
+    margin-top: 5px;
+  }
+  #tabs {
+    height: 53px;
+  }
+  #panel {
+    padding: 22px;
+  }
+  .transport {
+    padding: 15px 23px 14px;
+  }
+  #play {
+    width: 46px;
+    height: 46px;
+  }
+  .controls {
+    margin-top: 11px;
+  }
+  .boardtop {
+    padding: 16px 21px 10px;
+  }
+  .boardfoot {
+    padding: 8px 21px 14px;
+  }
+}
+@media (max-width: 1279px) {
+  body {
+    --nav: 194px;
+    --aside: 320px;
+  }
+  .segments button {
+    padding: 0 9px;
+    gap: 5px;
+  }
+  .lesson {
+    padding: 0 9px;
+    font-size: 0.84em;
+    gap: 9px;
+  }
+  #panel {
+    padding: 21px 17px;
+  }
+  #tabs {
+    padding: 0 6px;
+  }
+  #tabs button {
+    font-size: 0.84em;
+  }
+  .boardtop h1 {
+    font-size: 1.22em;
+  }
+  .boardtop {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+  .boardfoot {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+}
+@media (max-width: 1100px) {
+  body {
+    --nav: 230px;
+    --header: 55px;
+    --footer: 32px;
+    --drawer: 48px;
+  }
+  .workspace {
+    padding-bottom: var(--drawer);
+  }
+  nav,
+  .collapsed nav {
+    display: none;
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 9;
+    box-shadow: 0 5px 15px var(--shadow);
+  }
+  #menu,
+  .nav-open nav {
+    display: flex;
+  }
+  .nav-open #shade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: #080c1780;
+    z-index: 8;
+  }
+  aside {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: var(--drawer);
+    border-left: 0;
+    border-top: 1px solid var(--border2);
+    overflow: hidden;
+  }
+  #drawer {
+    display: flex;
+    height: var(--drawer);
+    flex: none;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 0 22px;
+    font-size: 15px;
+    white-space: normal;
+    text-align: left;
+  }
+  #drawer svg:first-child {
+    color: var(--accent);
+  }
+  #drawer svg:last-child {
+    margin-left: auto;
+  }
+  .drawer-open #drawer svg:last-child {
+    transform: rotate(180deg);
+  }
+  .drawer-open aside {
+    height: 75%;
+    box-shadow: 0 -16px 44px var(--shadow);
+    z-index: 4;
+  }
+  body:not(.drawer-open) #tabs,
+  body:not(.drawer-open) #panel {
+    display: none;
+  }
+  #tabs {
+    height: 44px;
+    border-top: 1px solid var(--border);
+  }
+  #panel {
+    padding: 20px max(20px, 6vw);
+  }
+  .transport {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 20px;
+  }
+  .controls {
+    margin-top: 0;
+    display: flex;
+    gap: 14px;
+  }
+  #counter {
+    display: none;
+  }
+  #timeline {
+    flex: 1;
+    min-width: 0;
+  }
+  #timeline button {
+    gap: 6px;
+    font-size: 13px;
+  }
+  #timeline.dense span {
+    display: none;
+  }
+  .player {
+    gap: 6px;
+  }
+  .player button.icon {
+    width: 34px;
+    height: 34px;
+  }
+  #play {
+    width: 42px;
+    height: 42px;
+  }
+  #reference {
+    min-width: 0;
+    margin-right: 14px;
+  }
+  .boardtop h1 {
+    font-size: 1.32em;
+  }
+  .lesson {
+    height: 39px;
+    font-size: 0.92em;
+  }
+}
+@media (max-width: 780px) {
+  #progress,
+  .brand span,
+  .divider,
+  #saved,
+  footer button[data-action='keys'] {
+    display: none;
+  }
+  .transport {
+    display: block;
+    padding: 10px 12px;
+  }
+  .controls {
+    display: grid;
+    gap: 4px;
+    margin-top: 10px;
+  }
+  #counter {
+    display: block;
+    font-size: 13px;
+    word-spacing: 0;
+  }
+  .brand svg {
+    width: 25px;
+  }
+  .brand b {
+    font-size: 22px;
+  }
+  header {
+    padding: 0 10px 0 16px;
+  }
+  .boardtop {
+    padding-top: 10px;
+    flex-wrap: wrap;
+    gap: 4px 9px;
+  }
+  .boardtop h1 {
+    font-size: 1.1em;
+  }
+  .segments button {
+    font-size: 13px;
+  }
+  .boardfoot {
+    padding: 6px 14px 10px;
+  }
+  #legend {
+    font-size: 12px;
+    gap: 10px;
+  }
+  #timeline .now i {
+    box-shadow: 0 0 0 2px var(--selected);
+  }
+  #timeline button {
+    font-size: 12px;
+  }
+  #timeline i {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  #timeline button:before,
+  #timeline button:after {
+    top: 11px;
+    width: calc(50% - 14px);
+  }
+  .structure {
+    padding: 0 3%;
+    font-size: 13px;
+  }
+  .subnet h2 {
+    font-size: 16px;
+  }
+  .compare td,
+  .compare th,
+  .fields span,
+  .address div,
+  .bits b {
+    padding: 10px 5px;
+    font-size: 12px;
+  }
+  .address b {
+    font-size: 1em;
+  }
+  #slots:not(:empty) {
+    gap: 4px;
+  }
+  #slots label {
+    font-size: 12px;
+    padding: 3px;
+  }
+  #slots select {
+    margin-left: 3px;
+  }
+  footer {
+    font-size: 11px;
+    padding: 0 12px;
+  }
+  .records table {
+    font-size: 12px;
+  }
+  .records td,
+  .records th {
+    padding: 7px 4px;
+  }
+  .modal-body {
+    padding: 18px;
+  }
+}
+@media (max-width: 580px) {
+  #stages {
+    width: 100%;
+  }
+  #stages button {
+    flex: 1;
+    padding: 0 3px;
+  }
+  .boardtop {
+    padding: 5px 13px 6px;
+  }
+  .boardtop h1 {
+    font-size: 17px;
+  }
+  #menu {
+    margin-left: -7px;
+    width: 35px;
+    height: 35px;
+  }
+  #records {
+    font-size: 0;
+    padding: 0;
+    gap: 0;
+    width: 37px;
+  }
+  #records svg {
+    width: 20px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .controls {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .player {
+    gap: 1px;
+  }
+  .player button.icon {
+    width: 30px;
+  }
+  .player button:not(#play) svg {
+    width: 17px;
+    height: 17px;
+  }
+  .speed select {
+    padding-left: 6px;
+    padding-right: 22px;
+    font-size: 12px;
+  }
+  .speed span {
+    right: 5px;
+  }
+  #counter {
+    font-size: 11px;
+  }
+  #legend {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  #legend i {
+    width: 14px;
+  }
+  .zoomer button {
+    height: 31px;
+    min-width: 31px;
+  }
+  .wrapper {
+    padding: 11px 5px;
+    gap: 5px;
+  }
+  .wrapper button,
+  .wrapper span {
+    font-size: 12px;
+  }
+  .stack {
+    gap: 3%;
+  }
+  .layer-list button {
+    font-size: 12px;
+    padding: 12px 3px;
+  }
+  .address,
+  .bits {
+    gap: 3px;
+  }
+  .address {
+    margin-top: 15px;
+  }
+  .fields {
+    margin-bottom: 15px;
+  }
+  .spacebar {
+    margin-top: 19px;
+  }
+  .drawer-open aside {
+    height: 86%;
+  }
+  #toast {
+    width: max-content;
+    max-width: 90%;
+  }
+}
+@media (max-height: 570px) {
+  .boardtop,
+  .boardfoot {
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  .boardfoot {
+    display: none;
+  }
+  #timeline span {
+    display: none;
+  }
+  .transport {
+    padding: 6px;
+  }
+  body {
+    --header: 42px;
+    --footer: 0px;
+  }
+  footer {
+    display: none;
+  }
+  .structure {
+    overflow: auto;
+    display: block;
+    padding: 0 4%;
+  }
+  .structure > * {
+    margin: auto;
+  }
+}
+@media (max-width: 780px) {
+  #saved.error {
+    display: inline-flex;
+    font-size: 11px;
+  }
+  .teacher #saved.error {
+    max-width: 33%;
+  }
+  .navfoot button,
+  .lesson,
+  .order button,
+  .choices button,
+  .chapter,
+  .pages button {
+    min-height: 42px;
+  }
+  .pages button {
+    min-width: 36px;
+  }
+  #chapters {
+    padding-right: 6px;
+  }
+  .player button.icon {
+    min-height: 42px;
+  }
+  .player button:not(#play) {
+    border-radius: 7px;
+  }
+  .mini button {
+    height: 34px;
+    min-width: 44px;
+  }
+  #drawer {
+    padding: 0 16px;
+  }
+}
+@media (max-height: 725px) and (min-width: 1101px) {
+  .navtop {
+    height: 42px;
+  }
+  .chapter {
+    height: 24px;
+  }
+  .navfoot button,
+  .lesson {
+    height: 34px;
+  }
+  #chapters {
+    padding-bottom: 4px;
+  }
+  .wrapper {
+    padding-top: 15px;
+    padding-bottom: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

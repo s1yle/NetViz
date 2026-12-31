@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>NetViz · 网络协议可视化</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%2336dfbe' d='M18 1 35 10 18 19 1 10ZM1 15 18 24 35 15V21L18 30 1 21Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/visual.css">
+<link rel="stylesheet" href="css/learning.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <path fill="#42edca" d="M18 1 35 10 18 19 1 10Z"/>
+      <path fill="#23bfae" d="M1 14 18 23 35 14V19L18 28 1 19Z"/>
+      <path fill="#168d8f" d="M1 22 18 31 35 22V26L18 35 1 26Z"/>
+    </svg>
+    <b>NetViz</b><span>网络协议可视化</span>
+  </div>
+  <div class="spacer"></div>
+  <button id="progress" data-action="records"><span>学习进度</span><i><em></em></i><strong>0%</strong></button>
+  <button id="records" data-action="records" data-icon="history" title="学习记录">学习记录</button>
+  <div class="divider"></div>
+  <button class="icon" data-action="theme" data-icon="sun" title="切换主题 (T)"></button>
+  <button class="icon" data-action="full" data-icon="expand" title="全屏 (F)"></button>
+</header>
+<div class="workspace">
+  <div id="shade" data-action="collapse"></div>
+  <nav aria-label="课程目录">
+    <div class="navtop"><strong>课程目录</strong><button class="icon" data-icon="sidebar" title="收起目录" data-action="collapse"></button></div>
+    <div id="chapters"></div>
+    <div class="navfoot">
+      <button data-action="glossary" data-icon="book">术语手册</button>
+      <button data-action="review" data-icon="bookmark">待补清单<span id="wrongCount"></span></button>
+    </div>
+  </nav>
+  <main>
+    <section class="board">
+      <div class="boardtop">
+        <button id="menu" class="icon" data-icon="sidebar" data-action="collapse" title="课程目录"></button>
+        <h1 id="title"></h1>
+        <div class="spacer"></div>
+        <div class="segments" id="stages">
+          <button data-icon="book" data-stage="concept">知识点</button>
+          <button data-icon="playBox" data-stage="animate">动画演示</button>
+          <button data-icon="flask" data-stage="practice">交互实践</button>
+        </div>
+      </div>
+      <div id="viewport">
+        <div id="scene"></div>
+      </div>
+      <div id="slots"></div>
+      <div class="boardfoot">
+        <div id="legend"></div>
+        <div class="zoomer">
+          <button data-action="minus" data-icon="minus" title="缩小"></button>
+          <button id="scale" data-action="fit" title="还原视图">100%</button>
+          <button data-action="plus" data-icon="plus" title="放大"></button>
+          <button data-action="fit" data-icon="focus" title="适应画布"></button>
+        </div>
+      </div>
+    </section>
+    <section class="transport" aria-label="动画控制">
+      <div id="timeline"></div>
+      <div class="controls">
+        <div id="counter"></div>
+        <div class="player">
+          <button class="icon" data-action="reset" data-icon="reset" title="从头开始"></button>
+          <button class="icon" id="prev" data-action="prev" data-icon="prev" title="上一步 (←)"></button>
+          <button class="icon" id="play" data-action="play" data-icon="play" title="播放 (空格)"></button>
+          <button class="icon" id="next" data-action="next" data-icon="next" title="下一步 (→)"></button>
+          <button class="icon" data-action="repeat" data-icon="repeat" title="循环播放" aria-pressed="false"></button>
+        </div>
+        <label class="speed"><select id="speed" aria-label="播放速度">
+          <option value="0.5">0.5×</option><option value="1" selected>1.0×</option>
+          <option value="1.5">1.5×</option><option value="2">2.0×</option>
+        </select><span data-icon="down"></span></label>
+      </div>
+    </section>
+  </main>
+  <aside>
+    <button id="drawer" data-action="drawer"></button>
+    <div id="tabs">
+      <button data-tab="explain" data-icon="text">讲解</button>
+      <button data-tab="packet" data-icon="box">报文</button>
+      <button data-tab="lab" data-icon="flask">实验</button>
+      <button data-tab="quiz" data-icon="quiz">实践题</button>
+    </div>
+    <div id="panel"></div>
+  </aside>
+</div>
+<footer>
+  <span id="reference"></span>
+  <button data-action="keys" data-icon="keyboard" title="快捷键"><kbd>空格</kbd>播放 / 暂停 <kbd>←</kbd><kbd>→</kbd>步进</button>
+  <div class="spacer"></div>
+  <span id="saved"></span><div class="divider"></div>
+  <button data-action="teacher" role="switch" aria-checked="false" data-icon="project">教师模式<i></i></button>
+</footer>
+<div id="overlay" hidden><section role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="dialog"></section></div>
+<div id="toast" role="status" hidden></div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<noscript>请启用 JavaScript 后重新打开本页。</noscript>
+<script src="js/core/base.js"></script>
+<script src="js/core/icons.js"></script>
+<script src="js/core/devices.js"></script>
+<script src="js/data/glossary.js"></script>
+<script src="js/data/questions.js"></script>
+<script src="js/data/answers.js"></script>
+<script src="js/data/helpers.js"></script>
+<script src="js/data/scenarios/encap.js"></script>
+<script src="js/data/scenarios/subnet.js"></script>
+<script src="js/data/scenarios/arp.js"></script>
+<script src="js/data/scenarios/icmp.js"></script>
+<script src="js/data/scenarios/route.js"></script>
+<script src="js/data/scenarios/tcp.js"></script>
+<script src="js/data/scenarios/window.js"></script>
+<script src="js/data/scenarios/congestion.js"></script>
+<script src="js/data/scenarios/udp.js"></script>
+<script src="js/data/scenarios/dns.js"></script>
+<script src="js/data/scenarios/http.js"></script>
+<script src="js/core/validate.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/engine.js"></script>
+<script src="js/core/renderer-topology.js"></script>
+<script src="js/core/renderer-sequence.js"></script>
+<script src="js/core/renderer-structure.js"></script>
+<script src="js/core/quiz.js"></script>
+<script src="js/core/panels.js"></script>
+<script src="js/core/library.js"></script>
+<script src="js/core/viewport.js"></script>
+<script src="js/app.js"></script>
+</body></html>

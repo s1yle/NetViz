@@ -1,0 +1,54 @@
+(function (N) {
+  const chapters = ['网络基础', '网络层', '传输层', '应用层'];
+  function register(id, chapter, title, icon, reference, goals, mode, concepts, config) {
+    const questions = N.questions[id].map(([type, stem, options], i) => {
+      const [answer, explain] = N.answers[id][i];
+      return { id: id + '-' + (i + 1), group: title, type, stem, options, answer, explain };
+    });
+    N.scenarios[id] = Object.assign(
+      {
+        meta: { id, chapter: chapters[chapter], title, icon, reference, goals: goals.split('；') },
+        mode,
+        concepts: concepts.map(([title, explain], i) => ({ id: questions[i].id, title, explain, check: questions[i] })),
+        quiz: questions.slice(concepts.length),
+      },
+      config
+    );
+  }
+  function param(id, label, options, type = 'select') {
+    options = options.map((o) => (Array.isArray(o) ? { id: o[0], label: o[1] } : { id: String(o), label: String(o) }));
+    return { id, label, type, options, default: options[0].id };
+  }
+  const cable = (label = '主机链路') =>
+    param(
+      'link',
+      label,
+      [
+        ['on', '接通'],
+        ['off', '断开'],
+      ],
+      'link'
+    );
+  const preset = (label, values) => ({ label, values });
+  const predict = (stem, options, answer, explain) => ({ type: 'single', stem, options, answer, explain });
+  function node(id, type, label, x, y, ip, mac, info = {}) {
+    return { id, type, label, x, y, info: Object.assign({}, ip ? { IP: ip } : {}, mac ? { MAC: mac } : {}, info) };
+  }
+  const link = (a, b, off = false) => ({ id: a + '-' + b, a, b, off });
+  const packet = (link, label, proto, reverse = false, delay = 0, duration = 1600) => ({
+    link,
+    label,
+    proto,
+    reverse,
+    delay,
+    duration,
+  });
+  const inspector = (layer, fields) => ({
+    layer,
+    fields: fields.map(([name, value, note]) => ({ name, value: String(value), note })),
+  });
+  function step(short, title, explain, state, inspector, extra = {}) {
+    return Object.assign({ short, title, explain, state, inspector }, extra);
+  }
+  N.data = { register, param, cable, preset, predict, node, link, packet, inspector, step };
+})(NetViz);

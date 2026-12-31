@@ -1,0 +1,300 @@
+#scene > svg,
+.structure > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+#scene text {
+  text-anchor: middle;
+}
+.name {
+  font-size: calc(16px * var(--u));
+  fill: var(--text);
+  font-weight: 600;
+}
+.ip,
+.code {
+  font-size: calc(14px * var(--u));
+  font-family: var(--mono);
+}
+.ip {
+  fill: var(--muted);
+}
+.code {
+  font-weight: 500;
+}
+.machine,
+.message,
+.flying {
+  cursor: pointer;
+}
+.machine.active .name {
+  fill: var(--accent);
+}
+.machine .plate {
+  --floor: #172643;
+  --surface: #283d5b;
+  color: #5b799b;
+  filter: drop-shadow(0 10px 14px #0007);
+}
+.machine.active .plate {
+  --surface: #13443f;
+  --floor: #0d333b;
+  color: #33edc6;
+  filter: drop-shadow(0 0 13px #18efb477) drop-shadow(0 10px 36px #12d5b33d);
+}
+.light .machine .plate {
+  --surface: #dff0ff;
+  --floor: #c4daed;
+  filter: drop-shadow(0 10px 12px #38547340);
+}
+.light .machine.active .plate {
+  --surface: #b7ffec;
+  --floor: #6bc8bb;
+  color: #019e80;
+  filter: drop-shadow(0 6px 18px #10ad9670);
+}
+.machine:hover .plate {
+  color: var(--accent);
+}
+.machine:hover use {
+  filter: brightness(1.17);
+}
+.machine use {
+  transition: filter 0.18s;
+}
+.thought rect,
+.thought path {
+  stroke: var(--arp);
+  stroke-width: 1.7;
+  fill: #342a20;
+}
+.light .thought rect,
+.light .thought path {
+  fill: #fff4d8;
+}
+.thought text {
+  font-size: calc(14px * var(--u));
+  font-weight: 600;
+  fill: var(--arp);
+}
+.wire {
+  color: var(--wire);
+}
+.wire.active {
+  color: var(--accent);
+}
+.wire path {
+  stroke: currentColor;
+  fill: none;
+}
+.wire .cable {
+  stroke-width: 5;
+  opacity: 0.88;
+}
+.wire .signal {
+  stroke-width: 3;
+  stroke-dasharray: 10 18;
+  stroke: #bed5fc;
+  opacity: 0.55;
+}
+.wire.active .cable {
+  filter: drop-shadow(0 0 8px #42e2be88);
+}
+.wire.off {
+  color: var(--danger);
+}
+.wire.off .signal {
+  display: none;
+}
+.wire.off .cable {
+  stroke-dasharray: 15 18;
+}
+.wire.off circle {
+  fill: var(--panel);
+  stroke: currentColor;
+}
+.flying rect {
+  fill: var(--proto);
+  filter: drop-shadow(0 2px 12px #02061170);
+}
+.flying text {
+  font-size: 14px;
+  font-weight: 600;
+  fill: #121e2b;
+}
+.light .flying text {
+  fill: white;
+}
+.light .flying path {
+  stroke: white;
+}
+.flying.inspected rect,
+.flying:hover rect {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.message:hover {
+  color: var(--accent) !important;
+}
+.structure,
+.stack,
+.wrapper,
+.compare .fields,
+.subnet .bits,
+.endpoints,
+.address,
+.spacebar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.structure {
+  width: 100%;
+  height: 100%;
+  padding: 0 5%;
+}
+.stack {
+  gap: 5%;
+  width: 100%;
+  font-size: 0.95em;
+}
+.layer-list {
+  display: grid;
+  gap: 9px;
+  width: 25%;
+}
+.layer-list button,
+.wrapper,
+.fields span,
+.address div,
+.bits b {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  padding: 15px 8px;
+  border-radius: 9px;
+  color: var(--soft);
+}
+.nested {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+}
+.wrapper {
+  padding: 21px 9px;
+  gap: 9px;
+  flex-direction: column;
+  min-width: 85%;
+  border-color: var(--border2);
+  background: var(--selected);
+}
+.wrapper button,
+.wrapper span {
+  font: 500 14px var(--mono);
+  padding: 3px;
+}
+.wrapper.level0 {
+  min-width: 75px;
+  padding: 10px 20px;
+}
+.structure .current,
+.bits b {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--selected);
+}
+.compare,
+.subnet {
+  width: 94%;
+  max-width: 770px;
+}
+.fields {
+  margin-bottom: 30px;
+}
+.fields span {
+  flex: 1;
+  text-align: center;
+  border-radius: 0;
+  border-color: var(--udp);
+}
+.compare td,
+.compare th {
+  padding: 1em;
+  text-align: center;
+  font-size: 1em;
+}
+.subnet h2 {
+  text-align: center;
+  margin-bottom: 26px;
+  font: 600 1.4em var(--mono);
+}
+.bits,
+.address {
+  gap: 8px;
+}
+.bits b {
+  flex: 1;
+  text-align: center;
+  font: 600 1.25em var(--mono);
+}
+.bits .host {
+  background: var(--card);
+  border-color: var(--tcp);
+  color: var(--tcp);
+}
+.endpoints {
+  justify-content: space-between;
+  color: var(--soft);
+  font-size: 0.88em;
+  margin-top: 10px;
+}
+.spacebar {
+  height: 36px;
+  position: relative;
+  margin-top: 36px;
+}
+.spacebar i {
+  background: var(--border2);
+  border-right: 1px solid var(--board);
+  height: 100%;
+  flex: 1;
+}
+.spacebar .selected {
+  background: var(--primary);
+}
+.spacebar em {
+  position: absolute;
+  height: 130%;
+  border-left: 3px solid var(--arp);
+  top: -15%;
+}
+.address {
+  margin-top: 30px;
+}
+.address div {
+  flex: 1;
+  text-align: center;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+.address b {
+  display: block;
+  font: 600 1.2em var(--mono);
+  margin-top: 10px;
+}
+.machine.dim {
+  opacity: 0.6;
+}
+.machine.dim:hover,
+.machine.dim:focus {
+  opacity: 1;
+}
+.curve [data-jump] {
+  cursor: pointer;
+}
+.curve [data-jump]:hover circle {
+  stroke: var(--text);
+  stroke-width: 5;
+}
