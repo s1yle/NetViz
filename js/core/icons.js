@@ -1,6 +1,8 @@
 // @ts-check
 (function (N) {
   const paths = {
+    home: 'M3 11.5 12 3l9 8.5M5.5 10v10h4.5v-6h4v6h4.5V10',
+    signal: 'M12 21v-3M12 18v.2M8.5 15.5a5 5 0 0 1 7 0M5.5 12.5a9 9 0 0 1 13 0M2.5 9.5a13 13 0 0 1 19 0',
     sidebar: 'M3 4h18v16H3zM9 4v16',
     history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
     sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',

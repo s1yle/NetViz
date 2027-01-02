@@ -16,6 +16,13 @@ var NetViz = (function () {
     if (!scenarios[id]) throw Error('找不到课程');
     return scenarios[id];
   }
+  function moduleOf(sc) {
+    return (sc && sc.meta && sc.meta.module) || 'net';
+  }
+  function firstCourse(moduleId) {
+    const list = Object.keys(scenarios).filter((id) => moduleId === undefined || moduleOf(scenarios[id]) === moduleId);
+    return list[0] || Object.keys(scenarios)[0];
+  }
   function defaults(sc) {
     return Object.fromEntries((sc.params || []).map((p) => [p.id, p.default]));
   }
@@ -25,6 +32,8 @@ var NetViz = (function () {
   }
   const pad = (n) => String(n).padStart(2, '0');
   const api = /** @type {NetVizApp} */ ({
+    modules: {},
+    module: null,
     scenarios,
     params: {},
     current: null,
@@ -33,6 +42,8 @@ var NetViz = (function () {
     on,
     emit,
     loadScenario,
+    moduleOf,
+    firstCourse,
     defaults,
     build,
     esc,

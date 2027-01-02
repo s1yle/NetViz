@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>NetViz · 网络协议可视化</title>
+<title>NetViz · 网络与通信可视化</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%2336dfbe' d='M18 1 35 10 18 19 1 10ZM1 15 18 24 35 15V21L18 30 1 21Z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/visual.css">
 <link rel="stylesheet" href="css/learning.css">
 <link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/home.css">
 </head>
-<body>
+<body class="view-home">
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header>
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
@@ -19,19 +21,33 @@
       <path fill="#23bfae" d="M1 14 18 23 35 14V19L18 28 1 19Z"/>
       <path fill="#168d8f" d="M1 22 18 31 35 22V26L18 35 1 26Z"/>
     </svg>
-    <b>NetViz</b><span>网络协议可视化</span>
+    <b>NetViz</b><span>网络与通信可视化</span><em class="version" id="version" title="工具版本">v2.5.5 Debug</em>
   </div>
   <div class="spacer"></div>
+  <button id="homeBtn" data-action="home" data-icon="home" title="退出当前模块，返回模块选择">返回首页</button>
   <button id="progress" data-action="records"><span>学习进度</span><i><em></em></i><strong>0%</strong></button>
   <button id="records" data-action="records" data-icon="history" title="学习记录">学习记录</button>
+  <button id="resetProgress" data-action="clear" data-icon="reset" title="重置进度">重置进度</button>
   <div class="divider"></div>
   <button class="icon" data-action="theme" data-icon="sun" title="切换主题 (T)"></button>
   <button class="icon" data-action="full" data-icon="expand" title="全屏 (F)"></button>
 </header>
+<div id="home" class="home">
+  <div class="home-inner">
+    <section class="home-hero">
+      <span class="home-kicker"><i></i>NETVIZ · 可视化学习</span>
+      <h1>选择一个模块，<em>开始学习</em></h1>
+      <p class="home-lead">把看不见的通信过程画出来：先读知识点，再播放动画，最后进交互实践改参数、跑实验，看系统怎么变。</p>
+    </section>
+    <section class="modules" id="modules" aria-label="学习模块"></section>
+    <p class="home-note"><span data-icon="info"></span>学习记录只保存在本机浏览器，离开机房前可在「学习记录」里导出备份。双击 index.html 即可离线使用。</p>
+  </div>
+</div>
 <div class="workspace">
   <div id="shade" data-action="collapse"></div>
   <nav aria-label="课程目录">
     <div class="navtop"><strong>课程目录</strong><button class="icon" data-icon="sidebar" title="收起目录" data-action="collapse"></button></div>
+    <div id="moduleInfo" class="module-info"></div>
     <div id="chapters"></div>
     <div class="navfoot">
       <button data-action="glossary" data-icon="book">术语手册</button>
@@ -52,6 +68,7 @@
       </div>
       <div id="viewport">
         <div id="scene"></div>
+        <div id="reader" hidden></div>
       </div>
       <div id="slots"></div>
       <div class="boardfoot">
@@ -85,9 +102,12 @@
   <aside>
     <button id="drawer" data-action="drawer"></button>
     <div id="tabs">
-      <button data-tab="explain" data-icon="text">讲解</button>
+      <button data-tab="concept" data-icon="book">知识卡</button>
+      <button data-tab="explain" data-icon="text">步骤讲解</button>
       <button data-tab="packet" data-icon="box">报文</button>
       <button data-tab="lab" data-icon="flask">实验</button>
+      <button data-tab="diag" data-icon="pulse">排错</button>
+      <button data-tab="cli" data-icon="keyboard">命令行</button>
       <button data-tab="quiz" data-icon="quiz">实践题</button>
     </div>
     <div id="panel"></div>
@@ -107,6 +127,7 @@
 <script src="js/core/base.js"></script>
 <script src="js/core/icons.js"></script>
 <script src="js/core/devices.js"></script>
+<script src="js/data/modules.js"></script>
 <script src="js/data/glossary.js"></script>
 <script src="js/data/questions.js"></script>
 <script src="js/data/answers.js"></script>
@@ -122,6 +143,62 @@
 <script src="js/data/scenarios/udp.js"></script>
 <script src="js/data/scenarios/dns.js"></script>
 <script src="js/data/scenarios/http.js"></script>
+<script src="js/data/scenarios/comm-model.js"></script>
+<script src="js/data/scenarios/comm-metrics.js"></script>
+<script src="js/data/scenarios/pcm.js"></script>
+<script src="js/data/scenarios/mux.js"></script>
+<script src="js/data/scenarios/pdh.js"></script>
+<script src="js/data/scenarios/baseband-codes.js"></script>
+<script src="js/data/scenarios/baseband-isi.js"></script>
+<script src="js/data/scenarios/ask-fsk.js"></script>
+<script src="js/data/scenarios/psk-dpsk.js"></script>
+<script src="js/data/scenarios/error-basic.js"></script>
+<script src="js/data/scenarios/linear-code.js"></script>
+<script src="js/data/scenarios/cyclic-conv.js"></script>
+<script src="js/data/scenarios/sync.js"></script>
+<script src="js/data/scenarios/hcia-comm-net.js"></script>
+<script src="js/data/scenarios/hcia-net-types.js"></script>
+<script src="js/data/scenarios/hcia-models.js"></script>
+<script src="js/data/scenarios/hcia-arp.js"></script>
+<script src="js/data/scenarios/hcia-tcp.js"></script>
+<script src="js/data/scenarios/hcia-udp.js"></script>
+<script src="js/data/scenarios/hcia-forward.js"></script>
+<script src="js/data/scenarios/hcia-campus.js"></script>
+<script src="js/data/scenarios/hcia-vrp.js"></script>
+<script src="js/data/scenarios/hcia-ipv4.js"></script>
+<script src="js/data/scenarios/hcia-subnet.js"></script>
+<script src="js/data/scenarios/hcia-vlsm.js"></script>
+<script src="js/data/scenarios/hcia-route.js"></script>
+<script src="js/data/scenarios/hcia-static.js"></script>
+<script src="js/data/scenarios/hcia-ospf-neighbor.js"></script>
+<script src="js/data/scenarios/hcia-ospf-dr.js"></script>
+<script src="js/data/scenarios/hcia-ospf-tables.js"></script>
+<script src="js/data/scenarios/hcia-icmp.js"></script>
+<script src="js/data/scenarios/hcia-route-lab.js"></script>
+<script src="js/data/scenarios/hcia-ethernet.js"></script>
+<script src="js/data/scenarios/hcia-eth-frame.js"></script>
+<script src="js/data/scenarios/hcia-switch.js"></script>
+<script src="js/data/scenarios/hcia-stp.js"></script>
+<script src="js/data/scenarios/hcia-rstp.js"></script>
+<script src="js/data/scenarios/hcia-vlan.js"></script>
+<script src="js/data/scenarios/hcia-dot1q.js"></script>
+<script src="js/data/scenarios/hcia-mstp.js"></script>
+<script src="js/data/scenarios/hcia-eth-trunk.js"></script>
+<script src="js/data/scenarios/hcia-vlan-route.js"></script>
+<script src="js/data/scenarios/hcia-switch-lab.js"></script>
+<script src="js/data/scenarios/hcia-wlan-80211.js"></script>
+<script src="js/data/scenarios/hcia-wlan-arch.js"></script>
+<script src="js/data/scenarios/hcia-wlan-online.js"></script>
+<script src="js/data/scenarios/hcia-wlan-access.js"></script>
+<script src="js/data/scenarios/hcia-wlan-forward.js"></script>
+<script src="js/data/scenarios/hcia-wlan-config.js"></script>
+<script src="js/data/scenarios/hcia-ipv6-addr.js"></script>
+<script src="js/data/scenarios/hcia-ipv6-ndp.js"></script>
+<script src="js/data/scenarios/hcia-ipv6-route.js"></script>
+<script src="js/data/scenarios/hcia-sdn-basic.js"></script>
+<script src="js/data/scenarios/hcia-nfv-basic.js"></script>
+<script src="js/data/scenarios/hcia-auto-python.js"></script>
+<script src="js/data/practice.js"></script>
 <script src="js/core/validate.js"></script>
 <script src="js/core/store.js"></script>
 <script src="js/core/engine.js"></script>
@@ -129,6 +206,8 @@
 <script src="js/core/renderer-sequence.js"></script>
 <script src="js/core/renderer-structure.js"></script>
 <script src="js/core/quiz.js"></script>
+<script src="js/core/practice.js"></script>
+<script src="js/core/cli.js"></script>
 <script src="js/core/panels.js"></script>
 <script src="js/core/library.js"></script>
 <script src="js/core/viewport.js"></script>

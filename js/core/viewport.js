@@ -18,7 +18,7 @@
   }
   const viewport = $('#viewport');
   viewport.onpointerdown = (e) => {
-    if (scale <= 1 || e.target.closest('button,[data-node],[data-inspect]')) return;
+    if (scale <= 1 || e.target.closest('button,[data-node],[data-inspect],[data-console]')) return;
     drag = [e.clientX - panX, e.clientY - panY];
     viewport.setPointerCapture(e.pointerId);
   };

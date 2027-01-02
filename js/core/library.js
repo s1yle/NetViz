@@ -26,20 +26,183 @@
     $('#overlay').hidden = false;
     $('#dialog button').focus({ preventScroll: true });
   }
+  function termInfo(name) {
+    const ref = N.glossaryRefs && N.glossaryRefs[name];
+    if (!ref) return null;
+    const sc = N.scenarios[ref[0]],
+      concept = sc && sc.concepts[ref[1]],
+      moduleId = sc && N.moduleOf(sc),
+      mod = moduleId && N.modules[moduleId];
+    if (!sc || !concept || !mod) return null;
+    const courses = Object.keys(N.scenarios).filter((id) => N.moduleOf(N.scenarios[id]) === moduleId);
+    return {
+      course: sc.meta.id,
+      lesson: sc.meta.title,
+      lessonIndex: courses.indexOf(sc.meta.id) + 1,
+      chapter: sc.meta.chapter,
+      chapterIndex: mod.chapters.indexOf(sc.meta.chapter) + 1,
+      concept: ref[1],
+      conceptTitle: concept.title,
+      moduleId,
+    };
+  }
+  function termPath(info) {
+    return (
+      '<span class="term-path"><span>第 ' +
+      info.chapterIndex +
+      ' 章 <b>' +
+      esc(info.chapter) +
+      '</b></span><i></i><span>第 ' +
+      info.lessonIndex +
+      ' 课 <b>' +
+      esc(info.lesson) +
+      '</b></span><i></i><span>知识点 <b>' +
+      esc(info.conceptTitle) +
+      '</b></span></span>'
+    );
+  }
+  function termJump(info, full) {
+    return (
+      '<button type="button" class="term-jump' +
+      (full ? ' full' : '') +
+      '" data-course="' +
+      esc(info.course) +
+      '" data-recard="' +
+      info.concept +
+      '" title="前往知识点：' +
+      esc(info.lesson + ' · ' + info.conceptTitle) +
+      '">' +
+      (full ? '查看知识点：' + esc(info.conceptTitle) : '查看知识点') +
+      icon('right', 14) +
+      '</button>'
+    );
+  }
+  function termItem(info, name, text) {
+    return (
+      '<div class="term-item">' +
+      '<div class="term-row">' +
+      '<button type="button" class="term-toggle" aria-expanded="false" data-term-toggle>' +
+      '<span class="term-caret" aria-hidden="true"></span><span class="term-name">' +
+      esc(name) +
+      '</span></button>' +
+      termJump(info, false) +
+      '</div>' +
+      '<div class="term-body" hidden>' +
+      '<p class="copy term-text">' +
+      N.panels.terms(text) +
+      '</p>' +
+      '<div class="term-foot">' +
+      termPath(info) +
+      '</div>' +
+      '</div>' +
+      '</div>'
+    );
+  }
   function term(name) {
-    modal(name, '<p class="copy">' + esc(N.glossary[name] || '未收录此术语') + '</p>');
+    const info = termInfo(name);
+    modal(
+      name,
+      '<div class="term-single"><p class="copy">' +
+        N.panels.terms(N.glossary[name] || '未收录此术语') +
+        '</p>' +
+        (info
+          ? '<div class="term-foot">' + termPath(info) + '</div><div class="term-actions">' + termJump(info, true) + '</div>'
+          : '') +
+        '</div>'
+    );
+  }
+  function glossaryGroups(moduleId) {
+    const mod = N.modules[moduleId];
+    if (!mod) return [];
+    const courses = Object.keys(N.scenarios).filter((id) => N.moduleOf(N.scenarios[id]) === moduleId);
+    const chapters = new Map();
+    Object.keys(N.glossary).forEach((name, order) => {
+      const info = termInfo(name);
+      if (!info || info.moduleId !== moduleId) return;
+      let chapter = chapters.get(info.chapter);
+      if (!chapter) {
+        chapter = { title: info.chapter, index: info.chapterIndex, lessons: new Map() };
+        chapters.set(info.chapter, chapter);
+      }
+      let lesson = chapter.lessons.get(info.course);
+      if (!lesson) {
+        lesson = { id: info.course, title: info.lesson, index: info.lessonIndex, terms: [] };
+        chapter.lessons.set(info.course, lesson);
+      }
+      lesson.terms.push({ name, text: N.glossary[name], info, order });
+    });
+    return mod.chapters
+      .map((title) => {
+        const chapter = chapters.get(title);
+        if (!chapter) return null;
+        return {
+          title,
+          index: chapter.index,
+          lessons: courses
+            .filter((id) => chapter.lessons.has(id))
+            .map((id) => {
+              const lesson = chapter.lessons.get(id);
+              lesson.terms.sort((a, b) => a.info.concept - b.info.concept || a.order - b.order);
+              return lesson;
+            }),
+        };
+      })
+      .filter(Boolean);
   }
   function glossary() {
+    const moduleId = N.module && N.modules[N.module] ? N.module : Object.keys(N.modules)[0],
+      mod = N.modules[moduleId],
+      groups = glossaryGroups(moduleId),
+      count = (terms) => terms.length,
+      total = groups.reduce((sum, ch) => sum + ch.lessons.reduce((n, l) => n + count(l.terms), 0), 0);
     modal(
       '术语手册',
-      '<input aria-label="搜索术语" class="input" placeholder="搜索名称或释义" id="lookup">' +
-        Object.entries(N.glossary)
+      '<div class="glossary-scope">' +
+        '<span class="g-module" style="--proto: var(--' +
+        esc(mod.color || 'ip') +
+        ')"><i></i>' +
+        esc(mod.order) +
+        ' · ' +
+        esc(mod.title) +
+        '</span><span id="glossaryCount">' +
+        total +
+        ' 条术语</span></div>' +
+        '<input aria-label="搜索术语" class="input" placeholder="搜索名称或释义" id="lookup" autocomplete="off">' +
+        '<div class="glossary-list" id="glossaryList">' +
+        groups
           .map(
-            ([key, value]) =>
-              '<details class="definition"><summary>' + esc(key) + '</summary><p>' + esc(value) + '</p></details>'
+            (ch) =>
+              '<details class="glossary-chapter" open data-total="' +
+              ch.lessons.reduce((n, l) => n + count(l.terms), 0) +
+              '"><summary><span class="g-index">第 ' +
+              ch.index +
+              ' 章</span><strong>' +
+              esc(ch.title) +
+              '</strong><small class="g-count">' +
+              ch.lessons.reduce((n, l) => n + count(l.terms), 0) +
+              ' 条</small></summary><div class="glossary-lessons">' +
+              ch.lessons
+                .map(
+                  (l) =>
+                    '<details class="glossary-lesson" open data-total="' +
+                    count(l.terms) +
+                    '"><summary><span class="g-index">第 ' +
+                    l.index +
+                    ' 课</span><strong>' +
+                    esc(l.title) +
+                    '</strong><small class="g-count">' +
+                    count(l.terms) +
+                    ' 条</small></summary><div class="term-list">' +
+                    l.terms.map((t) => termItem(t.info, t.name, t.text)).join('') +
+                    '</div></details>'
+                )
+                .join('') +
+              '</div></details>'
           )
           .join('') +
-        '<p hidden id="noTerm">未找到相关术语</p>'
+        (total ? '' : '<p class="empty">本模块暂无术语</p>') +
+        '</div><p hidden id="noTerm">未找到相关术语</p>',
+      'glossary'
     );
     $('#lookup').focus();
   }
@@ -50,7 +213,7 @@
     modal(
       n.label + ' · 设备信息',
       '<svg viewBox="0 0 280 240" height="122" width="100%">' +
-        '<g transform="translate(140 120)">' +
+        '<g transform="translate(140 100)">' +
         N.device(n.type === 'pc' && n.x > 0.5 ? 'second' : n.type, 250, false) +
         '</g>' +
         '</svg><div class="pairs">' +
@@ -92,6 +255,15 @@
         const step = N.build(sc, params).steps[index];
         if (step && step.predict) rows += row('预测', step.predict.stem, 'data-repredict="' + esc(key) + '"');
       }
+      for (const [key, v] of Object.entries(record.diag || {})) {
+        if (v.cause && v.fixed) continue;
+        const fault = (N.faults[id] || []).find((f) => f.id === key);
+        if (fault) rows += row('排错', fault.cause.stem, 'data-repair="' + esc(key) + '"');
+      }
+      for (const [key, v] of Object.entries(record.tables || {})) {
+        if (v) continue;
+        rows += row('填空', '状态表填空未通过', 'data-refill="' + esc(key) + '"');
+      }
       if (rows) html += '<h3>' + esc(sc.meta.title) + '</h3>' + rows;
     }
     modal(
@@ -107,57 +279,81 @@
       values = combo.split('|'),
       params = N.defaults(sc);
     for (const [i, p] of (sc.params || []).entries()) {
-      if (!p.options.some((o) => o.id === values[i])) return {};
+      if (!p.options.some((o) => o.id === values[i])) return null;
       params[p.id] = values[i];
     }
     return { params, index: +num };
   }
   function records() {
     let rows = '';
-    for (const sc of Object.values(N.scenarios)) {
-      const c = store.course(sc.meta.id);
+    const cols = N.teacher ? 5 : 4;
+    for (const mod of Object.values(N.modules)) {
+      const list = Object.values(N.scenarios).filter(({ meta: m }) => (m.module || 'net') === mod.id);
+      if (!list.length) continue;
       rows +=
-        '<tr><td><button class="link" data-course="' +
-        sc.meta.id +
+        '<tr class="record-module"><th colspan="' +
+        cols +
         '">' +
-        esc(sc.meta.title) +
-        '</button></td><td>' +
-        (c.done ? '已完成' : c.step ? '第 ' + (c.step + 1) + ' 步' : '—') +
-        '</td><td>' +
-        Object.keys(c.answers).length +
-        ' / ' +
-        (sc.quiz.length + sc.concepts.length) +
-        '</td><td>' +
-        c.wrong.length +
-        '</td>' +
-        (N.teacher ? '<td>' + c.score + '</td>' : '') +
-        '</tr>';
+        esc(mod.order) +
+        ' · ' +
+        esc(mod.title) +
+        '</th></tr>';
+      for (const sc of list) {
+        const c = store.course(sc.meta.id);
+        rows +=
+          '<tr><td><button class="link" data-course="' +
+          sc.meta.id +
+          '">' +
+          esc(sc.meta.title) +
+          '</button></td><td>' +
+          (c.done ? '已完成' : c.step ? '第 ' + (c.step + 1) + ' 步' : '—') +
+          '</td><td>' +
+          Object.keys(c.answers).length +
+          ' / ' +
+          (sc.quiz.length + sc.concepts.length) +
+          '</td><td>' +
+          c.wrong.length +
+          '</td>' +
+          (N.teacher ? '<td>' + c.score + '</td>' : '') +
+          '</tr>';
+      }
     }
+    const inCourse = !document.body.classList.contains('view-home') && N.current;
     modal(
       '学习记录',
       `<div class="record-actions"><button data-action="export">${icon('download')}导出学习记录</button><button data-action="import">${icon('upload')}导入学习记录</button></div>
       <table><thead><tr><th>课程</th><th>演示</th><th>已答</th><th>待补题</th>${N.teacher ? '<th>最高答对</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>
-      <div class="record-actions"><button data-action="sceneFile">${icon('plus')}导入剧本</button><button data-action="print">${icon('print')}打印本课练习卷</button><button class="error" data-action="clear">重置进度</button></div>`,
+      <div class="record-actions"><button data-action="sceneFile">${icon('plus')}导入剧本</button>${inCourse ? '<button data-action="print">' + icon('print') + '打印本课练习卷</button>' : ''}</div>`,
       'records'
     );
   }
   function keys() {
-    const keys = [
-      ['空格', '播放或暂停'],
-      ['← / →', '上一步或下一步'],
-      ['1 / 2 / 3 / 4', '讲解、报文、实验、实践题'],
-      ['T', '切换主题'],
-      ['F', '进入或退出全屏'],
-      ['Esc', '关闭弹层或抽屉'],
+    const groups = [
+      { title: '动画演示', rows: [['空格', '播放或暂停'], ['← / →', '上一步或下一步']] },
+      { title: '交互实践', rows: [['R', '重跑实验'], ['P', '播放或暂停'], [', / .', '上一步或下一步']] },
+      { title: '任何档位', rows: [['T', '切换主题'], ['F', '进入或退出全屏'], ['Esc', '关闭弹层或抽屉']] },
     ];
     modal(
       '键盘快捷键',
-      '<div class="pairs">' + keys.map(([k, v]) => '<div><kbd>' + k + '</kbd>' + v + '</div>').join('') + '</div>'
+      groups
+        .map(
+          (group) =>
+            '<h3>' +
+            esc(group.title) +
+            '</h3><div class="pairs">' +
+            group.rows.map(([k, v]) => '<div><kbd>' + k + '</kbd>' + v + '</div>').join('') +
+            '</div>'
+        )
+        .join('')
     );
   }
   function print() {
-    const sc = N.current,
-      qs = sc.concepts.map((c) => c.check).concat(sc.quiz);
+    const sc = N.current;
+    if (!sc) {
+      toast('请先进入一个课时，再打印练习卷');
+      return;
+    }
+    const qs = sc.concepts.map((c) => c.check).concat(sc.quiz);
     const page = document.createElement('article');
     page.id = 'paper';
     page.innerHTML =
@@ -192,6 +388,8 @@
       try {
         if (fileType === 'scene') {
           const base = JSON.parse(String(reader.result));
+          if (base && base.meta && typeof base.meta === 'object' && !N.modules[base.meta.module])
+            base.meta.module = N.module || 'net';
           N.validate(base, true);
           if (N.scenarios[base.meta.id]) throw Error('课程 ID 已存在，请更换 ID');
           N.scenarios[base.meta.id] = base;
@@ -224,8 +422,9 @@
     close();
     N.progress = data;
     document.body.classList.toggle('light', data.theme === 'light');
-    N.load(data.last);
+    store.save();
     N.emit('appearance');
+    N.home();
   }
   N.library = {
     close,

@@ -1,25 +1,45 @@
 (function (N) {
-  const chapters = ['网络基础', '网络层', '传输层', '应用层'];
-  function register(id, chapter, title, icon, reference, goals, mode, concepts, config) {
+  function register(module, id, chapter, title, icon, reference, goals, mode, concepts, config) {
+    const mod = N.modules[module];
+    if (!mod) throw Error('未知模块 ' + module);
     const questions = N.questions[id].map(([type, stem, options], i) => {
       const [answer, explain] = N.answers[id][i];
       return { id: id + '-' + (i + 1), group: title, type, stem, options, answer, explain };
     });
+    config = config || {};
+    const extra = config.meta || {};
+    const rest = Object.assign({}, config);
+    delete rest.meta;
     N.scenarios[id] = Object.assign(
       {
-        meta: { id, chapter: chapters[chapter], title, icon, reference, goals: goals.split('；') },
+        meta: {
+          id,
+          module,
+          chapter: typeof chapter === 'number' ? mod.chapters[chapter] : chapter,
+          title,
+          icon,
+          reference,
+          goals: goals.split('；'),
+        },
         mode,
-        concepts: concepts.map(([title, explain], i) => ({ id: questions[i].id, title, explain, check: questions[i] })),
+        concepts: concepts.map(([title, explain, body], i) => ({
+          id: questions[i].id,
+          title,
+          explain,
+          body,
+          check: questions[i],
+        })),
         quiz: questions.slice(concepts.length),
       },
-      config
+      rest
     );
+    Object.assign(N.scenarios[id].meta, extra);
   }
-  function param(id, label, options, type = 'select') {
+  function param(id, label, options, type = 'select', wire = null) {
     options = options.map((o) => (Array.isArray(o) ? { id: o[0], label: o[1] } : { id: String(o), label: String(o) }));
-    return { id, label, type, options, default: options[0].id };
+    return Object.assign({ id, label, type, options, default: options[0].id }, wire ? { wire } : {});
   }
-  const cable = (label = '主机链路') =>
+  const cable = (label = '主机链路', wire = null) =>
     param(
       'link',
       label,
@@ -27,7 +47,8 @@
         ['on', '接通'],
         ['off', '断开'],
       ],
-      'link'
+      'link',
+      wire
     );
   const preset = (label, values) => ({ label, values });
   const predict = (stem, options, answer, explain) => ({ type: 'single', stem, options, answer, explain });

@@ -1,17 +1,19 @@
 // @ts-check
 (function (N) {
   const key = 'netviz.progress.v1';
-  const empty = () => ({ version: 1, last: 'arp', theme: 'dark', courses: {} });
+  const empty = () => ({ version: 1, theme: 'dark', courses: {} });
   function course(id = N.current.meta.id) {
     const map = N.progress.courses;
-    return map[id] || (map[id] = { step: 0, params: {}, done: false, answers: {}, wrong: [], predict: {}, score: 0 });
+    return (
+      map[id] ||
+      (map[id] = { step: 0, params: {}, done: false, answers: {}, wrong: [], predict: {}, score: 0, diag: {}, tables: {}, cli: {} })
+    );
   }
   function sanitize(raw) {
     const data = JSON.parse(raw);
     if (!data || data.version !== 1 || !data.courses || typeof data.courses !== 'object' || Array.isArray(data.courses))
       throw Error('学习记录格式或版本不正确');
     const safe = empty();
-    if (typeof data.last === 'string' && N.scenarios[data.last]) safe.last = data.last;
     if (data.theme === 'light') safe.theme = 'light';
     for (const id of Object.keys(data.courses)) {
       if (!N.scenarios[id]) continue;
@@ -35,6 +37,22 @@
         if (target && target.predict) predict[k] = v;
       }
       const wrong = Object.keys(answers).filter((k) => !answers[k]);
+      const diag = {},
+        tables = {};
+      for (const [k, v] of Object.entries(c.diag || {}))
+        if (
+          (N.faults[id] || []).some((f) => f.id === k) &&
+          v &&
+          typeof v.cause === 'boolean' &&
+          typeof v.fixed === 'boolean'
+        )
+          diag[k] = { cause: v.cause, fixed: v.fixed };
+      for (const [k, v] of Object.entries(c.tables || {}))
+        if ((N.fills[id] || []).some((f) => f.id === k) && typeof v === 'boolean') tables[k] = v;
+      const cli = {};
+      const tasks = base.cli || [];
+      for (const [k, v] of Object.entries(c.cli || {}))
+        if (tasks.some((t) => t.id === k) && v === true) cli[k] = true;
       safe.courses[id] = {
         step: Number.isInteger(c.step) && sc.steps[c.step] ? c.step : 0,
         params,
@@ -43,6 +61,9 @@
         wrong,
         predict,
         score: Math.max(0, Math.min(qs.length, Number(c.score) || 0)),
+        diag,
+        tables,
+        cli,
       };
     }
     return safe;

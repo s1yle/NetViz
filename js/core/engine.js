@@ -15,6 +15,7 @@
     goTo,
     play,
     pause,
+    hold,
     toggle,
     redraw,
   });
@@ -27,6 +28,12 @@
   function pause() {
     stopFrame();
     engine.auto = false;
+    N.emit('transport');
+  }
+  function hold() {
+    stopFrame();
+    engine.auto = false;
+    if (motion && motion.hide) motion.hide();
     N.emit('transport');
   }
   function goTo(i, auto = false, instant = false) {

@@ -79,6 +79,16 @@
     --nav: 194px;
     --aside: 320px;
   }
+  #resetProgress {
+    width: 40px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  #resetProgress svg {
+    width: 19px;
+    height: 19px;
+  }
   .segments button {
     padding: 0 9px;
     gap: 5px;
@@ -108,6 +118,12 @@
     padding-left: 17px;
     padding-right: 17px;
   }
+  .reader-head {
+    padding: 16px 26px 11px;
+  }
+  .reader-body {
+    padding: 6px 26px 30px;
+  }
 }
 @media (max-width: 1100px) {
   body {
@@ -135,8 +151,11 @@
     display: block;
     position: absolute;
     inset: 0;
-    background: #080c1780;
+    background: rgba(3, 5, 12, 0.5);
     z-index: 8;
+  }
+  body.light .nav-open #shade {
+    background: rgba(20, 26, 46, 0.25);
   }
   aside {
     position: absolute;
@@ -232,6 +251,18 @@
     height: 39px;
     font-size: 0.92em;
   }
+  #reader {
+    inset: 6px 10px 2px;
+  }
+  .reader-head {
+    padding: 14px 20px 10px;
+  }
+  .reader-body {
+    padding: 4px 20px 26px;
+  }
+  .fig .structure {
+    padding: 14px;
+  }
 }
 @media (max-width: 780px) {
   #progress,
@@ -302,24 +333,57 @@
     padding: 0 3%;
     font-size: 13px;
   }
+  .subnet {
+    gap: 7px;
+  }
   .subnet h2 {
-    font-size: 16px;
+    font-size: 15px;
+  }
+  .subnet-mask {
+    gap: 5px;
+    font-size: 11px;
+  }
+  .bit-grid {
+    grid-template-columns: 2em repeat(8, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .bit-grid b {
+    padding: 5px 0;
+    font-size: 12px;
+  }
+  .bit-grid .row-label,
+  .bit-grid .legend,
+  .bit-grid b.mask-bit {
+    font-size: 10px;
+  }
+  .spacebar {
+    height: 24px;
+  }
+  .subnet .endpoints,
+  .space-note {
+    font-size: 11px;
   }
   .compare td,
   .compare th,
-  .fields span,
-  .address div,
-  .bits b {
+  .fields span {
     padding: 10px 5px;
     font-size: 12px;
   }
-  .address b {
+  .address {
+    gap: 5px;
+  }
+  .address .card {
+    padding: 6px 3px 7px;
+    font-size: 11px;
+  }
+  .address .card b {
     font-size: 1em;
   }
   #slots:not(:empty) {
     gap: 4px;
   }
-  #slots label {
+  #slots label,
+  #slots .chip {
     font-size: 12px;
     padding: 3px;
   }
@@ -423,21 +487,53 @@
     font-size: 12px;
     padding: 12px 3px;
   }
-  .address,
-  .bits {
-    gap: 3px;
-  }
   .address {
-    margin-top: 15px;
+    gap: 3px;
   }
   .fields {
     margin-bottom: 15px;
   }
-  .spacebar {
-    margin-top: 19px;
+  .bit-grid {
+    gap: 2px;
+  }
+  .bit-grid b {
+    padding: 4px 0;
+    font-size: 11px;
+  }
+  .spacebar .blocks {
+    gap: 1px;
   }
   .drawer-open aside {
     height: 86%;
+  }
+  #dialog.glossary .modal-body {
+    padding: 16px 14px 18px;
+  }
+  .glossary-scope {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .glossary-lessons {
+    margin-left: 5px;
+    padding-left: 8px;
+  }
+  .term-list {
+    padding-left: 3px;
+  }
+  .term-row {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    padding: 3px 0;
+  }
+  .term-toggle {
+    flex: 1 1 150px;
+  }
+  .term-jump {
+    margin-left: 18px;
+    margin-bottom: 4px;
+  }
+  .term-body {
+    padding: 0 4px 12px 12px;
   }
   #toast {
     width: max-content;

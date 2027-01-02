@@ -57,9 +57,9 @@
       ${passed ? '' : '<p>参考答案　' + esc(answerText(q)) + '</p>'}
       ${!passed && form.dataset.where === 'card' ? '<button type="button" class="link" data-action="reread">回看本卡讲解 ↑</button>' : ''}</div>`;
     if (q.type === 'order') {
-      const rows = form.querySelectorAll('.order');
-      q.answer.forEach((index, j) => {
-        const row = rows[index];
+      const rows = new Map(Array.from(form.querySelectorAll('.order'), (el) => [+el.dataset.pos, el]));
+      q.answer.forEach((pos, j) => {
+        const row = rows.get(pos);
         row.parentElement.appendChild(row);
         row.style.animation = 'enter .28s ' + j * 0.06 + 's both';
       });
@@ -97,5 +97,5 @@
       drag = null;
     });
   }
-  N.quiz = { check, html, feedback, answerText, value, bind };
+  N.quiz = { check, html, feedback, answerText, value, bind, normalize };
 })(NetViz);
